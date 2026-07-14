@@ -14,7 +14,6 @@ HealthSQL-Agent 自顶向下划分为四个层次：用户交互层、业务处�
 
 <img src="./docs/images/架构图.png" alt="系统架构图" width="400" />
 
-
 - **用户交互层**：提供 Web 界面（`frontend/templates/index.html`）与 REST API（`backend/app.py`）。用户可在 Web 页面输入自然语言问题，也可通过 curl/Postman 调用 `/api/query`、`/api/convert`、`/api/execute`、`/api/schema`、`/api/tables`、`/api/validate` 等接口。
 - **业务处理层**：核心模块包括 `backend/text_to_sql.py`、`backend/qwen_llm.py`、`backend/schema_linking.py`、`backend/sql_validator.py`、`backend/sql_summarizer.py`、`backend/query_optimizer.py`、`backend/query_cache.py`、`backend/conversation_manager.py`。完成 Schema 理解、Prompt 构建、SQL 生成、SQL 校验、SQL 执行、结果总结、性能分析与缓存。
 - **模型层**：接入大语言模型，默认 `Qwen3-Coder-Plus`（通过 DashScope 兼容 OpenAI 接口调用），并预留 `HuggingFace` 接口（`single` 模式）与规则兜底（`rule` 模式）。`backend/qwen_llm.py` 封装 `QwenDashScopeLLM` 和 `Qwen3CoderConverter`；`backend/llm_integration.py` 封装 `EnhancedTextToSQLConverter` 支持 HuggingFace/Flan-T5-small；`backend/text_to_sql.py` 提供 `TextToSQLConverter` 规则匹配。
@@ -22,7 +21,7 @@ HealthSQL-Agent 自顶向下划分为四个层次：用户交互层、业务处�
 
 完整数据流如下：
 
-<img src="./docs/images/数据流程.jpg" alt="数据流程图" width="400" />
+<img src="./docs/images/数据流程.jpg" alt="数据流程图" width="500" />
 
 ### 1.3 数据库设计
 
@@ -150,7 +149,7 @@ Foreign Keys:
 - **列相关度打分**：`score_columns` 方法对查询中的每个词，匹配列名加 3 分，匹配关键词加 2 分。
 - **保留相关表之间的外键关系**：`get_filtered_schema_text` 在返回相关表的同时，保留相关表之间的外键，确保模型能构造正确 JOIN。
 
-示例：输入“查询糖尿病患者数量”，`SchemaLinking` 会识别 `patients` 与 `medical_records` 表相关，并保留 `medical_records.patient_id → patients.patient_id` 关系。
+示例：输入"查询糖尿病患者数量"，`SchemaLinking` 会识别 `patients` 与 `medical_records` 表相关，并保留 `medical_records.patient_id → patients.patient_id` 关系。
 
 #### 1.4.2 Prompt 工程
 
@@ -188,7 +187,7 @@ Prompt 设计要点：
 - **输出约束**：强制只输出 SQL，不带解释、markdown、注释。
 - **JOIN 指令**：显式提醒跨表查询时使用 JOIN。
 - **SQLite 语法指令**：确保生成与数据库兼容的 SQL。
-- **Few-shot 示例**：在复杂场景下，可在 prompt 中插入“问题 → SQL”示例，提升模型对医疗查询的理解。
+- **Few-shot 示例**：在复杂场景下，可在 prompt 中插入"问题 → SQL"示例，提升模型对医疗查询的理解。
 
 示例生成：
 
@@ -313,7 +312,7 @@ else:
 `QwenDashScopeLLM` 类参数：
 
 - `api_key`：从 `.env` 的 `DASHSCOPE_API_KEY` 读取。
-- `base_url`：从 `.env` 的 `DASHSCOPE_BASE_URL` 读取，默认 `https://.../compatible-mode/v1`。
+- `base_url`：从 `.env` 的 `DASHSCOPE_BASE_URL` 读取。
 - `model`：从 `.env` 的 `DASHSCOPE_MODEL` 读取，默认 `qwen3-coder-plus`。
 - `temperature`：0，降低随机性。
 - `max_tokens`：500，保证 SQL 长度。
@@ -421,33 +420,13 @@ text-to-sql-healthcare/
 cd text-to-sql-healthcare
 ```
 
-#### 2. 创建虚拟环境
+#### 2. 申请 API Key
 
-```bash
-python -m venv venv
-```
+1. 访问 [DashScope 控制台](https://dashscope.console.aliyun.com/) 注册/登录阿里云账号
+2. 开通 Qwen 模型服务，在 **API-KEY 管理** 页面生成一个 Key
+3. 复制生成的 Key，下一步会用到
 
-#### 3. 激活虚拟环境
-
-Windows：
-
-```bash
-venv\Scripts\activate
-```
-
-Linux/macOS：
-
-```bash
-source venv/bin/activate
-```
-
-#### 4. 安装依赖
-
-```bash
-pip install -r requirements.txt
-```
-
-#### 5. 配置环境变量
+#### 3. 配置环境变量
 
 复制 `.env.example` 为 `.env`：
 
@@ -455,13 +434,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-申请和配置 API Key：
-
-1. 访问 [DashScope 控制台](https://dashscope.console.aliyun.com/) 注册/登录阿里云账号
-2. 开通 Qwen 模型服务，在 **API-KEY 管理** 页面生成一个 Key
-3. 将生成的 Key 填入 `.env` 文件的 `DASHSCOPE_API_KEY`
-
-`.env` 文件内容：
+将上一步申请的 API Key 填入 `.env` 文件的 `DASHSCOPE_API_KEY`：
 
 ```env
 # Pipeline 模式：qwen / single / rule
@@ -485,7 +458,33 @@ MAX_QUERY_ROWS=1000
 QUERY_TIMEOUT_SECONDS=30
 ```
 
-> 注意：`DASHSCOPE_API_KEY` 需要替换为你自己的真实 Key；如需更换模型（如 `qwen3-coder-next`），修改 `.env` 后重新启动服务即可。
+> 注意：`DASHSCOPE_API_KEY` 需要替换为你自己的真实 Key；如需更换模型，修改 `.env` 后重新启动服务即可。
+
+#### 4. 创建虚拟环境
+
+```bash
+python -m venv venv
+```
+
+#### 5. 激活虚拟环境
+
+Windows：
+
+```bash
+venv\Scripts\activate
+```
+
+Linux/macOS：
+
+```bash
+source venv/bin/activate
+```
+
+#### 6. 安装依赖
+
+```bash
+pip install -r requirements.txt
+```
 
 ### 2.3 数据库初始化
 
@@ -569,7 +568,8 @@ PIPELINE_MODE=rule    # 使用规则匹配
 ## 3. 功能演示与测试结果
 
 ### 3.1 用户交互流程
-![web页面](./docs/images/web页面.png)
+
+<img src="./docs/images/web页面.png" alt="Web界面" width="600" />
 
 #### 方式一：仅转换（Convert to SQL）
 
@@ -591,10 +591,14 @@ PIPELINE_MODE=rule    # 使用规则匹配
 9. `sql_summarizer` 生成中文摘要；`query_optimizer` 返回性能建议。
 10. 前端展示 SQL、结果表格、结果摘要、执行计划、优化建议。
 
-界面提供数据库所有表的字段信息，方便用户查阅
-![database](./docs/images/database.png)
-系统对数据库整体数据自动生成可视化图表，包括各科室患者分布、预约状态分布、血型分布、各科室医生数量、各科室平均薪资、TOP 10 诊断等，帮助用户快速了解数据全貌。
-![visual](./docs/images/visual.png)
+界面提供数据库所有表的字段信息，方便用户查阅：
+
+<img src="./docs/images/database.png" alt="数据库字段信息" width="600" />
+
+系统对数据库整体数据自动生成可视化图表，包括各科室患者分布、预约状态分布、血型分布、各科室医生数量、各科室平均薪资、TOP 10 诊断等，帮助用户快速了解数据全貌：
+
+<img src="./docs/images/visual.png" alt="数据可视化" width="600" />
+
 ### 3.2 功能展示
 
 #### 示例 1：简单查询
@@ -613,7 +617,8 @@ SELECT * FROM patients;
 
 结果：返回患者表记录，前端分页显示。
 
-![test1](./docs/images/test1.png)
+<img src="./docs/images/test1.png" alt="简单查询结果" width="500" />
+
 #### 示例 2：条件过滤
 
 输入：
@@ -629,7 +634,8 @@ SELECT * FROM patients WHERE blood_type = 'O-';
 ```
 
 结果：返回血型为 O 的患者列表。
-![test2](./docs/images/test2.png)
+
+<img src="./docs/images/test2.png" alt="条件过滤结果" width="500" />
 
 #### 示例 3：多表 JOIN 与聚合
 
@@ -646,7 +652,9 @@ SELECT d.department_name, COUNT(doctor_id) as doctor_count FROM departments d LE
 ```
 
 结果：按科室统计医生数量。
-![test3](./docs/images/test3.png)
+
+<img src="./docs/images/test3.png" alt="JOIN聚合结果" width="500" />
+
 #### 示例 4：复杂多表查询
 
 输入：
@@ -662,7 +670,9 @@ SELECT d.full_name, SUM(pi.price * pi.quantity) AS total_prescription_amount FRO
 ```
 
 结果：按降序返回各医生开具处方的总金额。
-![test4](./docs/images/test4.png)
+
+<img src="./docs/images/test4.png" alt="复杂查询结果" width="500" />
+
 #### 示例 5：SQL 错误修正
 
 错误输入：
@@ -682,7 +692,9 @@ SELECT * FROM patiants;
 ```sql
 SELECT * FROM patients;
 ```
-![test5](./docs/images/test5.png)
+
+<img src="./docs/images/test5.png" alt="错误修正结果" width="500" />
+
 #### 示例 6：结果总结
 
 输入：
@@ -698,7 +710,8 @@ SELECT COUNT(*) FROM appointments WHERE date(appointment_date) = date('now');
 ```
 
 返回结果：
-![test6](./docs/images/test6.png)
+
+<img src="./docs/images/test6.png" alt="结果总结" width="500" />
 
 ### 3.3 测试结果
 
@@ -725,7 +738,7 @@ SELECT COUNT(*) FROM appointments WHERE date(appointment_date) = date('now');
 | 数据库校验 | 若干 | 表列检查、SQL 注入拦截、CTE 表名识别 |
 | 其他 | 若干 | 空输入、大小写不敏感 |
 
-运行结果（`.env` 已预填 `DASHSCOPE_API_KEY`，完整 `pytest` 包含 10 个实时 Qwen 准确率测试）：
+运行结果：
 
 ```bash
 $ python -m pytest tests/ -q
@@ -734,7 +747,7 @@ $ python -m pytest tests/ -q
 90 passed in 23.05s
 ```
 
-测试套件通过 `tests/conftest.py` 自动加载 `.env`，因此 `.env` 中预填的 `DASHSCOPE_API_KEY` 会同时用于测试与实时 Qwen 验证。运行完整 `pytest` 会触发 10 个实时 Qwen 准确率测试并产生 token 消耗；若只想离线验证 mock 逻辑，可执行 `python -m pytest tests/ -q -k "not live"`。
+测试套件通过 `tests/conftest.py` 自动加载 `.env`，因此 `.env` 中配置的 `DASHSCOPE_API_KEY` 会同时用于测试与实时 Qwen 验证。运行完整 `pytest` 会触发 10 个实时 Qwen 准确率测试并产生 token 消耗；若只想离线验证 mock 逻辑，可执行 `python -m pytest tests/ -q -k "not live"`。
 
 核心指标：
 
@@ -768,7 +781,7 @@ $ python -m pytest tests/ -q
 
 1. **Schema 注入**：在 prompt 中拼接 `db_manager.get_schema_for_prompt()` 生成的 Schema 文本，包括表名、列名、主键、外键，使模型明确可用字段。
 2. **Schema 筛选**：使用 `SchemaLinking` 对长 Schema 做相关表/列筛选，避免无关信息干扰。
-3. **Prompt 工程**：在 prompt 中显式要求“使用 JOIN 并在多个表查询时使用正确外键关系”“仅使用 Schema 中存在的表和列”“只输出 SQL”等约束。
+3. **Prompt 工程**：在 prompt 中显式要求"使用 JOIN 并在多个表查询时使用正确外键关系""仅使用 Schema 中存在的表和列""只输出 SQL"等约束。
 4. **SQL 校验**：`SQLValidator` 校验表、列存在性与 SQL 语法，错误时触发 `fix_sql` 修正。
 5. **Few-shot 示例**：对常见医疗查询（如按科室统计、按诊断过滤）准备示例，提升模型理解。
 
@@ -823,7 +836,7 @@ $ python -m pytest tests/ -q
 
 **挑战**：
 
-- 用户可能输入“上一个查询的结果中，再按科室分组”等指代问题，需要维护上下文。
+- 用户可能输入"上一个查询的结果中，再按科室分组"等指代问题，需要维护上下文。
 - 上下文过长可能降低模型效果。
 
 **解决方案**：
