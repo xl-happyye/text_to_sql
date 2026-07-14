@@ -437,7 +437,7 @@ PIPELINE_MODE=qwen
 # DashScope 兼容 OpenAI 接口配置（请替换为你的真实 Key）
 DASHSCOPE_API_KEY=sk-请替换为你的Key
 DASHSCOPE_BASE_URL=https://ws-veyj3t9t0e5jiog7.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
-DASHSCOPE_MODEL=qwen3-coder-next
+DASHSCOPE_MODEL=qwen3-coder-plus
 
 # 数据库
 DB_TYPE=sqlite
