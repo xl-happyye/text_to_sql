@@ -389,11 +389,11 @@ text-to-sql-healthcare/
 
 ### 2.1 开发环境要求
 
-- **操作系统**：Windows 10/11、macOS 或 Linux。
-- **Python**：3.8+，推荐 3.10+。
-- **模型**：Qwen3-Coder-Plus（通过 DashScope 兼容 OpenAI 接口调用）。
-- **数据库**：SQLite（默认），已提供 `database/healthcare.db`。
-- **依赖**：见 `requirements.txt`。
+- **操作系统**：Windows 10/11、macOS 或 Linux
+- **Python**：3.8+，推荐 3.10+
+- **模型**：Qwen3-Coder-Plus（通过 DashScope 兼容 OpenAI 接口调用）
+- **数据库**：SQLite（默认），已提供 `database/healthcare.db`
+- **依赖**：见`requirements.txt`
 
 主要依赖及用途：
 
@@ -418,7 +418,7 @@ text-to-sql-healthcare/
 
 ```bash
 git clone https://github.com/xl-happyye/text_to_sql.git
-cd cd text_to_sql-main
+cd text_to_sql-main
 ```
 
 #### 2. 申请 API Key
