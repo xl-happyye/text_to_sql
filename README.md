@@ -428,12 +428,6 @@ cd text-to-sql-healthcare
 
 #### 3. 配置环境变量
 
-复制 `.env.example` 为 `.env`：
-
-```bash
-copy .env.example .env
-```
-
 将上一步申请的 API Key 填入 `.env` 文件的 `DASHSCOPE_API_KEY`：
 
 ```env
