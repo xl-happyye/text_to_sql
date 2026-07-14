@@ -1,0 +1,75 @@
+{
+  "description": "Text-to-SQL 测试问题集 - 医院信息系统(HIS)",
+  "tests": [
+    {
+      "id": 1,
+      "type": "简单查询",
+      "natural_language": "查询所有患者信息",
+      "sql": "SELECT * FROM patients LIMIT 10;",
+      "expected_keywords": ["SELECT", "FROM", "patients"]
+    },
+    {
+      "id": 2,
+      "type": "条件过滤",
+      "natural_language": "查询血型为O型且年龄大于50岁的女性患者",
+      "sql": "SELECT * FROM patients WHERE blood_type = 'O+' AND gender = '女' AND date(date_of_birth) <= date('now', '-50 years');",
+      "expected_keywords": ["SELECT", "FROM", "patients", "WHERE", "blood_type", "gender", "date_of_birth"]
+    },
+    {
+      "id": 3,
+      "type": "JOIN查询",
+      "natural_language": "查询每个患者的最近一次就诊医生和科室",
+      "sql": "SELECT p.full_name, d.full_name AS doctor_name, dept.department_name, MAX(a.appointment_date) AS last_visit FROM patients p JOIN appointments a ON p.patient_id = a.patient_id JOIN doctors d ON a.doctor_id = d.doctor_id JOIN departments dept ON d.department_id = dept.department_id WHERE a.status = 'completed' GROUP BY p.patient_id;",
+      "expected_keywords": ["SELECT", "JOIN", "patients", "appointments", "doctors", "departments", "GROUP BY"]
+    },
+    {
+      "id": 4,
+      "type": "聚合查询",
+      "natural_language": "统计每个科室的医生数量和平均工资",
+      "sql": "SELECT dept.department_name, COUNT(doc.doctor_id) AS doctor_count, AVG(doc.salary) AS avg_salary FROM doctors doc JOIN departments dept ON doc.department_id = dept.department_id GROUP BY dept.department_name ORDER BY doctor_count DESC;",
+      "expected_keywords": ["SELECT", "COUNT", "AVG", "JOIN", "GROUP BY", "ORDER BY"]
+    },
+    {
+      "id": 5,
+      "type": "子查询",
+      "natural_language": "查询就诊次数超过平均值的患者姓名",
+      "sql": "SELECT full_name FROM patients WHERE patient_id IN (SELECT patient_id FROM appointments GROUP BY patient_id HAVING COUNT(*) > (SELECT AVG(visit_count) FROM (SELECT COUNT(*) AS visit_count FROM appointments GROUP BY patient_id)));",
+      "expected_keywords": ["SELECT", "FROM", "WHERE", "IN", "GROUP BY", "HAVING", "AVG"]
+    },
+    {
+      "id": 6,
+      "type": "时间范围查询",
+      "natural_language": "查询2024年第一季度的预约记录",
+      "sql": "SELECT * FROM appointments WHERE appointment_date BETWEEN '2024-01-01' AND '2024-03-31' ORDER BY appointment_date;",
+      "expected_keywords": ["SELECT", "FROM", "appointments", "BETWEEN", "ORDER BY"]
+    },
+    {
+      "id": 7,
+      "type": "复杂查询",
+      "natural_language": "找出平均处方金额最高的前10名医生",
+      "sql": "SELECT d.full_name, dept.department_name, AVG(pi.price * pi.quantity) AS avg_amount FROM doctors d JOIN prescriptions p ON d.doctor_id = p.doctor_id JOIN prescription_items pi ON p.prescription_id = pi.prescription_id JOIN departments dept ON d.department_id = dept.department_id GROUP BY d.doctor_id ORDER BY avg_amount DESC LIMIT 10;",
+      "expected_keywords": ["SELECT", "AVG", "JOIN", "GROUP BY", "ORDER BY", "DESC", "LIMIT"]
+    },
+    {
+      "id": 8,
+      "type": "多表JOIN",
+      "natural_language": "查询心内科所有高血压患者的治疗方案和处方药品",
+      "sql": "SELECT p.full_name, mr.diagnosis, mr.treatment, pi.medication_name, pi.dosage, pi.frequency FROM patients p JOIN medical_records mr ON p.patient_id = mr.patient_id JOIN prescriptions pr ON mr.record_id = pr.record_id JOIN prescription_items pi ON pr.prescription_id = pi.prescription_id JOIN doctors d ON mr.doctor_id = d.doctor_id JOIN departments dept ON d.department_id = dept.department_id WHERE dept.department_name = 'Cardiology' AND mr.diagnosis LIKE '%Hypertension%';",
+      "expected_keywords": ["SELECT", "JOIN", "medical_records", "prescriptions", "prescription_items", "doctors", "departments", "WHERE"]
+    },
+    {
+      "id": 9,
+      "type": "GROUP BY",
+      "natural_language": "按科室统计2024年各科室完成就诊的患者数量",
+      "sql": "SELECT dept.department_name, COUNT(DISTINCT a.patient_id) AS patient_count FROM appointments a JOIN doctors d ON a.doctor_id = d.doctor_id JOIN departments dept ON d.department_id = dept.department_id WHERE a.status = 'completed' AND a.appointment_date BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY dept.department_name ORDER BY patient_count DESC;",
+      "expected_keywords": ["SELECT", "COUNT", "DISTINCT", "JOIN", "WHERE", "GROUP BY", "ORDER BY"]
+    },
+    {
+      "id": 10,
+      "type": "综合查询",
+      "natural_language": "查询每个医生在2024年开具的处方总金额，并按金额降序排列",
+      "sql": "SELECT d.full_name, dept.department_name, SUM(pi.price * pi.quantity) AS total_amount FROM doctors d JOIN prescriptions p ON d.doctor_id = p.doctor_id JOIN prescription_items pi ON p.prescription_id = pi.prescription_id JOIN departments dept ON d.department_id = dept.department_id WHERE p.prescription_date BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY d.doctor_id ORDER BY total_amount DESC;",
+      "expected_keywords": ["SELECT", "SUM", "JOIN", "WHERE", "GROUP BY", "ORDER BY", "DESC"]
+    }
+  ]
+}
