@@ -414,10 +414,11 @@ text-to-sql-healthcare/
 
 ### 2.2 安装步骤
 
-#### 1. 进入项目目录
+#### 1. 克隆项目，进入项目目录
 
 ```bash
-cd text-to-sql-healthcare
+git clone https://github.com/xl-happyye/text_to_sql.git
+cd 你的路径/text-to-sql-healthcare
 ```
 
 #### 2. 申请 API Key
