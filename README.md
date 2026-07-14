@@ -12,7 +12,7 @@ Text-to-SQL 是大语言模型在结构化数据访问中的重要应用，目�
 
 HealthSQL-Agent 自顶向下划分为四个层次：用户交互层、业务处理层、模型层、数据层。
 
-<img src="./docs/images/架构图.png" alt="系统架构图" width="600" />
+<img src="./docs/images/架构图.png" alt="系统架构图" width="400" />
 
 
 - **用户交互层**：提供 Web 界面（`frontend/templates/index.html`）与 REST API（`backend/app.py`）。用户可在 Web 页面输入自然语言问题，也可通过 curl/Postman 调用 `/api/query`、`/api/convert`、`/api/execute`、`/api/schema`、`/api/tables`、`/api/validate` 等接口。
@@ -22,7 +22,7 @@ HealthSQL-Agent 自顶向下划分为四个层次：用户交互层、业务处�
 
 完整数据流如下：
 
-<img src="./docs/images/数据流程.jpg" alt="数据流程图" width="700" />
+<img src="./docs/images/数据流程.jpg" alt="数据流程图" width="400" />
 
 ### 1.3 数据库设计
 
