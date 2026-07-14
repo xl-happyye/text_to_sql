@@ -418,7 +418,7 @@ text-to-sql-healthcare/
 
 ```bash
 git clone https://github.com/xl-happyye/text_to_sql.git
-cd 你的路径/text-to-sql-healthcare
+cd cd text_to_sql-main
 ```
 
 #### 2. 申请 API Key
@@ -466,13 +466,7 @@ python -m venv venv
 Windows：
 
 ```bash
-venv\Scripts\activate
-```
-
-Linux/macOS：
-
-```bash
-source venv/bin/activate
+venv\Scripts\activate.bat
 ```
 
 #### 6. 安装依赖
@@ -481,23 +475,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2.3 数据库初始化
-
-系统已提供 `database/healthcare.db` 和 `database/database.sql`。如需重新生成：
-
-```bash
-python database/generate_data.py
-```
-
-该脚本会：
-
-1. 读取 `database/schema.sql` 创建 7 张表。
-2. 使用 `Faker` 生成英文患者、医生、科室、预约、病历、处方、处方药品明细数据。
-3. 导出 `database/database.sql` 和 `database/healthcare.db`。
-
-`DatabaseManager.initialize_database(schema_file, data_file)` 也可在启动时自动加载。
-
-### 2.4 启动与使用
+### 2.3 启动与使用
 
 #### 启动后端
 
@@ -515,7 +493,7 @@ python backend/app.py
 http://localhost:5000
 ```
 
-#### 命令行演示
+#### （可选）快速验证
 
 ```bash
 python demo.py
@@ -548,7 +526,7 @@ curl -X POST http://localhost:5000/api/validate \
   -d '{"sql": "SELECT * FROM patients"}'
 ```
 
-### 2.5 切换 Pipeline 模式
+### 2.4 切换 Pipeline 模式
 
 修改 `.env` 中的 `PIPELINE_MODE`：
 
